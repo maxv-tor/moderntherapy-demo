@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ModernTherapy — Find Your Therapist</title>
+<link href="https://fonts.googleapis.com/css2?family=Buenard:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --mt-dark: #17161c;
+    --mt-light: #F0F1F1;
+    --mt-white: #FFFFFF;
+    --mt-accent: #4f3a9b;
+    --mt-accent-hover: #3d2d7a;
+    --mt-text: #333333;
+    --mt-text-light: #666666;
+    --mt-blue: #397DFF;
+    --mt-border: #E0E0E0;
+    --mt-success: #38751F;
+    --mt-card-bg: rgba(255,255,255,0.95);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--mt-light);
+    color: var(--mt-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* --- HEADER (matches ModernTherapy.ca) --- */
+  .mt-header {
+    background: var(--mt-white);
+    border-bottom: 1px solid var(--mt-border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .mt-header a {
+    text-decoration: none;
+    color: inherit;
+  }
+  .mt-header img.logo {
+    height: 48px;
+  }
+  .mt-header .contact-info {
+    font-size: 14px;
+    color: var(--mt-text-light);
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .mt-header .contact-info a {
+    color: var(--mt-accent);
+    font-weight: 600;
+  }
+
+  /* --- HERO STRIP --- */
+  .mt-hero-strip {
+    background: linear-gradient(135deg, #0a1628 0%, #1a3a5c 40%, #2d5a7b 70%, #1e3d55 100%);
+    padding: 32px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .mt-hero-strip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('https://moderntherapy.ca/wp-content/uploads/2025/11/trauma-therapy-water-depth-hero-1.jpg?id=10599') center/cover no-repeat;
+    opacity: 0.25;
+  }
+  .mt-hero-strip h1 {
+    position: relative;
+    font-family: 'Buenard', serif;
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
+    font-weight: 700;
+    color: var(--mt-white);
+    margin-bottom: 6px;
+  }
+  .mt-hero-strip p {
+    position: relative;
+    font-size: 1rem;
+    color: rgba(255,255,255,0.8);
+    font-weight: 300;
+  }
+
+  /* --- MAIN LAYOUT --- */
+  .mt-main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .mt-section-title {
+    font-family: 'Buenard', serif;
+    font-size: 1.5rem;
+    color: var(--mt-dark);
+    text-align: center;
+  }
+
+  /* --- CHAT WIDGET --- */
+  .chat-widget {
+    background: var(--mt-white);
+    border-radius: 20px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 70vh;
+  }
+  .chat-header {
+    background: var(--mt-accent);
+    color: var(--mt-white);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .chat-header .avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+  .chat-header .title {
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .chat-header .subtitle {
+    font-size: 12px;
+    opacity: 0.8;
+  }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 300px;
+  }
+  .chat-messages::-webkit-scrollbar { width: 6px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+
+  .msg {
+    max-width: 82%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    animation: fadeUp 0.3s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .msg.bot {
+    align-self: flex-start;
+    background: var(--mt-light);
+    color: var(--mt-text);
+    border-bottom-left-radius: 6px;
+  }
+  .msg.user {
+    align-self: flex-end;
+    background: var(--mt-accent);
+    color: var(--mt-white);
+    border-bottom-right-radius: 6px;
+  }
+  .msg.info {
+    align-self: center;
+    background: transparent;
+    color: var(--mt-text-light);
+    font-size: 13px;
+    font-style: italic;
+    padding: 4px 0;
+  }
+
+  /* --- BUTTONS AREA --- */
+  .chat-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 20px 16px;
+    animation: fadeUp 0.3s ease;
+  }
+  .chat-buttons button {
+    font-family: 'Lato', sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 24px;
+    border: 1.5px solid var(--mt-accent);
+    background: var(--mt-white);
+    color: var(--mt-accent);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .chat-buttons button:hover {
+    background: var(--mt-accent);
+    color: var(--mt-white);
+  }
+  .chat-buttons button.primary {
+    background: var(--mt-accent);
+    color: var(--mt-white);
+  }
+  .chat-buttons button.primary:hover {
+    background: var(--mt-accent-hover);
+  }
+  .chat-buttons button.secondary {
+    border-color: var(--mt-text-light);
+    color: var(--mt-text-light);
+  }
+  .chat-buttons button.secondary:hover {
+    background: var(--mt-text-light);
+    color: var(--mt-white);
+  }
+
+  /* --- RESULT CARD --- */
+  .result-card {
+    background: var(--mt-light);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 0 20px 16px;
+    border-left: 4px solid var(--mt-accent);
+    animation: fadeUp 0.35s ease;
+  }
+  .result-card .therapist-name {
+    font-family: 'Buenard', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--mt-dark);
+  }
+  .result-card .therapist-details {
+    font-size: 13.5px;
+    color: var(--mt-text-light);
+    margin-top: 6px;
+    line-height: 1.6;
+  }
+  .result-card .therapist-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .result-card .therapist-actions a,
+  .result-card .therapist-actions button {
+    font-family: 'Lato', sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 10px 22px;
+    border-radius: 24px;
+    text-decoration: none;
+    display: inline-block;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-book {
+    background: var(--mt-accent);
+    color: var(--mt-white);
+    border: none;
+  }
+  .btn-book:hover { background: var(--mt-accent-hover); }
+  .btn-alt {
+    background: transparent;
+    color: var(--mt-accent);
+    border: 1.5px solid var(--mt-accent);
+  }
+  .btn-alt:hover { background: var(--mt-accent); color: var(--mt-white); }
+  .btn-restart {
+    background: transparent;
+    color: var(--mt-text-light);
+    border: 1.5px solid var(--mt-border);
+  }
+  .btn-restart:hover { background: var(--mt-border); }
+
+  /* --- RESTART BUTTON (bottom) --- */
+  .restart-area {
+    text-align: center;
+    padding: 0 20px 20px;
+  }
+  .restart-area button {
+    font-family: 'Lato', sans-serif;
+    font-size: 13px;
+    color: var(--mt-text-light);
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .restart-area button:hover { color: var(--mt-accent); }
+
+  /* --- RESPONSIVE --- */
+  @media (max-width: 600px) {
+    .mt-main { padding: 16px 10px 40px; }
+    .chat-messages { padding: 14px; }
+    .msg { max-width: 90%; font-size: 13.5px; }
+    .chat-buttons button { font-size: 12.5px; padding: 8px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="mt-header">
+  <a href="https://moderntherapy.ca">
+    <img class="logo" src="https://moderntherapy.ca/wp-content/uploads/2024/12/Therapy-That-Leads-to-Real-Change-Billboard-Landscape-3-1.png" alt="Modern Therapy">
+  </a>
+  <div class="contact-info">
+    <a href="tel:+16042099926">(604) 209-9926</a>
+    <a href="mailto:info@moderntherapy.ca">info@moderntherapy.ca</a>
+  </div>
+</header>
+
+<!-- Hero -->
+<div class="mt-hero-strip">
+  <h1>Find Your Therapist</h1>
+  <p>Answer a few questions — we'll match you with the right therapist.</p>
+</div>
+
+<!-- Main -->
+<main class="mt-main">
+  <div class="chat-widget" id="chatWidget">
+    <div class="chat-header">
+      <div class="avatar">🌸</div>
+      <div>
+        <div class="title">ModernTherapy Intake</div>
+        <div class="subtitle">Therapist matching assistant</div>
+      </div>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-buttons" id="chatButtons"></div>
+    <div class="restart-area" id="restartArea" style="display:none">
+      <button onclick="restartChat()">↻ Start Over</button>
+    </div>
+  </div>
+</main>
+
+<script>
+// ============================================================
+// THERAPIST DATABASE — all verified from moderntherapy.ca/our-team/ and Jane
+// ============================================================
+const therapists = [
+  {
+    id: "tatiana_maranda",
+    name: "Tatiana Maranda",
+    types: ["individual"],
+    formats: ["in_person", "virtual"],
+    locations: ["vancouver"],
+    languages: ["english"],
+    icbc: true,
+    times: ["morning", "day", "evening"],
+    modalities: ["emdr", "eft", "somatic", "hypno"],
+    jane_staff_id: 1,
+  },
+  {
+    id: "karolina_taracha",
+    name: "Karolina Taracha",
+    types: ["individual", "couples"],
+    formats: ["in_person", "virtual"],
+    locations: ["vancouver"],
+    languages: ["english", "polish"],
+    icbc: true,
+    times: ["morning", "day", "evening"],
+    modalities: ["emdr", "eft", "somatic"],
+    jane_staff_id: 11,
+  },
+  {
+    id: "genevieve_manghi",
+    name: "Genevieve Manghi",
+    types: ["individual", "couples"],
+    formats: ["in_person", "virtual"],
+    locations: ["vancouver"],
+    languages: ["english", "tagalog"],
+    icbc: true,
+    times: ["day", "evening"],
+    modalities: ["emdr", "cbt", "hypno"],
+    jane_staff_id: 8,
+  },
+  {
+    id: "renee_reusz",
+    name: "Renee Reusz",
+    types: ["individual", "couples"],
+    formats: ["in_person", "virtual"],
+    locations: ["langley"],
+    languages: ["english"],
+    icbc: true,
+    times: ["day", "evening"],
+    modalities: ["emdr", "eft", "somatic", "hypno"],
+    jane_staff_id: 18,
+  },
+  {
+    id: "oliver_wang",
+    name: "Oliver Wang",
+    types: ["individual", "couples"],
+    formats: ["in_person", "virtual"],
+    locations: ["burnaby"],
+    languages: ["english", "chinese"],
+    icbc: true,
+    times: ["day", "evening"],
+    modalities: ["emdr", "eft", "hypno"],
+    jane_staff_id: 15,
+  },
+  {
+    id: "barchi_fojkar",
+    name: "Barchi Fojkar",
+    types: ["individual"],
+    formats: ["in_person", "virtual"],
+    locations: ["north_vancouver"],
+    languages: ["english"],
+    icbc: true,
+    times: ["morning", "day", "evening"],
+    modalities: ["emdr", "hypno", "narrative"],
+    jane_staff_id: 26,
+  },
+];
+
+// ============================================================
+// SCORING ENGINE — EXACT from VoiceFlow export
+// ============================================================
+function scoreTherapist(answer, t) {
+  // Hard filter: type must match
+  if (!t.types.includes(answer.type)) return -1;
+
+  // ICBC hard filter
+  if (answer.icbc === "yes" && !t.icbc) return -1;
+
+  let s = 0;
+
+  // Format match
+  if (t.formats.includes(answer.format)) s += 1;
+
+  // Location match (only if format is in_person)
+  if (answer.format === "in_person" && answer.location) {
+    if (t.locations.length === 0) return -1;
+    if (t.locations.includes(answer.location)) s += 2;
+    else return -1;
+  }
+
+  // Language match
+  if (t.languages.includes(answer.language)) s += 3;
+  else return -1;
+
+  // ICBC bonus
+  if (answer.icbc === "yes" && t.icbc) s += 2;
+
+  // Time match (flexible always matches)
+  if (answer.time !== "flexible" && !t.times.includes(answer.time)) s += 0;
+  else if (answer.time !== "flexible") s += 1;
+
+  // Modality match
+  if (answer.modality !== "dont_know" && t.modalities.includes(answer.modality)) s += 2;
+
+  return s;
+}
+
+function findMatches(answers) {
+  const results = therapists
+    .map(t => ({ ...t, score: scoreTherapist(answers, t) }))
+    .filter(t => t.score >= 0)
+    .sort((a, b) => b.score - a.score);
+
+  const top = results[0] || null;
+  const alt = results[1] || null;
+
+  if (!top) {
+    return { matched: false };
+  }
+
+  const topUrl = top.jane_staff_id
+    ? `https://tatianamaranda.janeapp.com/locations/online-video-or-phone/book#/staff_member/${top.jane_staff_id}`
+    : `https://tatianamaranda.janeapp.com/`;
+
+  const altUrl = alt && alt.jane_staff_id
+    ? `https://tatianamaranda.janeapp.com/locations/online-video-or-phone/book#/staff_member/${alt.jane_staff_id}`
+    : `https://tatianamaranda.janeapp.com/`;
+
+  return {
+    matched: true,
+    top: {
+      id: top.id,
+      name: top.name,
+      url: topUrl,
+      modalities: top.modalities,
+      times: top.times,
+      formats: top.formats,
+      locations: top.locations,
+    },
+    alt: alt ? {
+      id: alt.id,
+      name: alt.name,
+      url: altUrl,
+    } : null,
+  };
+}
+
+// ============================================================
+// CHAT FLOW STATE
+// ============================================================
+const STEPS = {
+  GREETING: "greeting",
+  Q1_TYPE: "q1_type",
+  Q2_FORMAT: "q2_format",
+  Q3_LOCATION: "q3_location",
+  Q4_LANGUAGE: "q4_language",
+  Q5_ICBC: "q5_icbc",
+  Q6_TIME: "q6_time",
+  Q7_MODALITY: "q7_modality",
+  PROCESSING: "processing",
+  RESULT: "result",
+  NO_MATCH: "no_match",
+  ERROR: "error",
+};
+
+let currentStep = STEPS.GREETING;
+let answers = {};
+
+// DOM refs
+const msgEl = document.getElementById("chatMessages");
+const btnEl = document.getElementById("chatButtons");
+const restartEl = document.getElementById("restartArea");
+
+function scrollToBottom() {
+  msgEl.scrollTop = msgEl.scrollHeight;
+}
+
+function addBotMsg(text) {
+  const div = document.createElement("div");
+  div.className = "msg bot";
+  div.textContent = text;
+  msgEl.appendChild(div);
+  scrollToBottom();
+}
+
+function addUserMsg(text) {
+  const div = document.createElement("div");
+  div.className = "msg user";
+  div.textContent = text;
+  msgEl.appendChild(div);
+  scrollToBottom();
+}
+
+function addInfoMsg(text) {
+  const div = document.createElement("div");
+  div.className = "msg info";
+  div.textContent = text;
+  msgEl.appendChild(div);
+  scrollToBottom();
+}
+
+function clearButtons() {
+  btnEl.innerHTML = "";
+}
+
+function setButtons(buttons) {
+  clearButtons();
+  buttons.forEach(b => {
+    const btn = document.createElement("button");
+    btn.textContent = b.label;
+    if (b.cssClass) btn.classList.add(b.cssClass);
+    btn.addEventListener("click", b.onClick);
+    btnEl.appendChild(btn);
+  });
+}
+
+function showRestart() {
+  restartEl.style.display = "block";
+}
+
+// ============================================================
+// STEP HANDLERS
+// ============================================================
+function stepGreeting() {
+  addBotMsg("Hi! I'm your therapy intake assistant at ModernTherapy.");
+  setTimeout(() => {
+    addBotMsg("Let me help you find the right therapist.");
+    setTimeout(() => stepQ1(), 400);
+  }, 500);
+}
+
+function stepQ1() {
+  currentStep = STEPS.Q1_TYPE;
+  addBotMsg("What kind of support are you looking for?");
+  setButtons([
+    { label: "Individual Therapy", onClick: () => answerQ1("individual") },
+    { label: "Couples Therapy", onClick: () => answerQ1("couples") },
+    { label: "Family Therapy", onClick: () => answerQ1("family") },
+  ]);
+}
+
+function answerQ1(type) {
+  answers.type = type;
+  addUserMsg(type === "individual" ? "Individual Therapy" : type === "couples" ? "Couples Therapy" : "Family Therapy");
+  clearButtons();
+  setTimeout(() => stepQ2(), 400);
+}
+
+function stepQ2() {
+  currentStep = STEPS.Q2_FORMAT;
+  addBotMsg("What format works best for you?");
+  setButtons([
+    { label: "In-person", onClick: () => answerQ2("in_person") },
+    { label: "Virtual (online)", onClick: () => answerQ2("virtual") },
+  ]);
+}
+
+function answerQ2(format) {
+  answers.format = format;
+  addUserMsg(format === "in_person" ? "In-person" : "Virtual (online)");
+  clearButtons();
+  setTimeout(() => {
+    if (format === "in_person") {
+      stepQ3();
+    } else {
+      answers.location = "";
+      stepQ4();
+    }
+  }, 400);
+}
+
+function stepQ3() {
+  currentStep = STEPS.Q3_LOCATION;
+  addBotMsg("Which area are you located in?");
+  setButtons([
+    { label: "Vancouver", onClick: () => answerQ3("vancouver") },
+    { label: "Surrey", onClick: () => answerQ3("surrey") },
+    { label: "Richmond", onClick: () => answerQ3("richmond") },
+    { label: "Burnaby", onClick: () => answerQ3("burnaby") },
+    { label: "North Vancouver", onClick: () => answerQ3("north_vancouver") },
+    { label: "West Vancouver", onClick: () => answerQ3("west_vancouver") },
+    { label: "Coquitlam", onClick: () => answerQ3("coquitlam") },
+    { label: "Other", onClick: () => answerQ3("other") },
+  ]);
+}
+
+function answerQ3(location) {
+  answers.location = location;
+  const labels = {
+    vancouver: "Vancouver", surrey: "Surrey", richmond: "Richmond",
+    burnaby: "Burnaby", north_vancouver: "North Vancouver",
+    west_vancouver: "West Vancouver", coquitlam: "Coquitlam", other: "Other"
+  };
+  addUserMsg(labels[location] || location);
+  clearButtons();
+  setTimeout(() => stepQ4(), 400);
+}
+
+function stepQ4() {
+  currentStep = STEPS.Q4_LANGUAGE;
+  addBotMsg("What language would you prefer for therapy?");
+  setButtons([
+    { label: "English", onClick: () => answerQ4("english") },
+    { label: "Polski", onClick: () => answerQ4("polish") },
+    { label: "中文", onClick: () => answerQ4("chinese") },
+    { label: "Tagalog", onClick: () => answerQ4("tagalog") },
+  ]);
+}
+
+function answerQ4(language) {
+  answers.language = language;
+  const labels = { english: "English", polish: "Polski", chinese: "中文", tagalog: "Tagalog" };
+  addUserMsg(labels[language] || language);
+  clearButtons();
+  setTimeout(() => stepQ5(), 400);
+}
+
+function stepQ5() {
+  currentStep = STEPS.Q5_ICBC;
+  addBotMsg("Do you have ICBC coverage?");
+  setButtons([
+    { label: "Yes, I have ICBC", onClick: () => answerQ5("yes") },
+    { label: "No", onClick: () => answerQ5("no") },
+    { label: "Not sure", onClick: () => answerQ5("dont_know") },
+  ]);
+}
+
+function answerQ5(icbc) {
+  answers.icbc = icbc;
+  addUserMsg(icbc === "yes" ? "Yes, I have ICBC" : icbc === "no" ? "No" : "Not sure");
+  clearButtons();
+  setTimeout(() => stepQ6(), 400);
+}
+
+function stepQ6() {
+  currentStep = STEPS.Q6_TIME;
+  addBotMsg("What time of day works best for your sessions?");
+  setButtons([
+    { label: "Morning (9am–12pm)", onClick: () => answerQ6("morning") },
+    { label: "Afternoon (12pm–5pm)", onClick: () => answerQ6("day") },
+    { label: "Evening (5pm–9pm)", onClick: () => answerQ6("evening") },
+    { label: "I'm flexible", onClick: () => answerQ6("flexible") },
+  ]);
+}
+
+function answerQ6(time) {
+  answers.time = time;
+  const labels = { morning: "Morning (9am–12pm)", day: "Afternoon (12pm–5pm)", evening: "Evening (5pm–9pm)", flexible: "I'm flexible" };
+  addUserMsg(labels[time] || time);
+  clearButtons();
+  setTimeout(() => stepQ7(), 400);
+}
+
+function stepQ7() {
+  currentStep = STEPS.Q7_MODALITY;
+  addBotMsg("Do you have a preferred therapy approach?");
+  setButtons([
+    { label: "EMDR", onClick: () => answerQ7("emdr") },
+    { label: "EFT (Emotionally Focused)", onClick: () => answerQ7("eft") },
+    { label: "Somatic / Body-Based", onClick: () => answerQ7("somatic") },
+    { label: "Hypnotherapy", onClick: () => answerQ7("hypno") },
+    { label: "CBT", onClick: () => answerQ7("cbt") },
+    { label: "Not sure / Open to any", onClick: () => answerQ7("dont_know") },
+  ]);
+}
+
+function answerQ7(modality) {
+  answers.modality = modality;
+  const labels = { emdr: "EMDR", eft: "EFT (Emotionally Focused)", somatic: "Somatic / Body-Based", hypno: "Hypnotherapy", cbt: "CBT", dont_know: "Not sure / Open to any" };
+  addUserMsg(labels[modality] || modality);
+  clearButtons();
+  setTimeout(() => stepProcessing(), 400);
+}
+
+function stepProcessing() {
+  currentStep = STEPS.PROCESSING;
+  addInfoMsg("Hang tight, processing your results...");
+  setTimeout(() => {
+    const result = findMatches(answers);
+    if (result.matched) {
+      stepResult(result);
+    } else {
+      stepNoMatch();
+    }
+  }, 1200);
+}
+
+function stepResult(result) {
+  currentStep = STEPS.RESULT;
+  const top = result.top;
+  const alt = result.alt;
+
+  // Format modalities and times for display
+  const modalityLabels = { emdr: "EMDR", eft: "EFT", somatic: "Somatic Therapy", hypno: "Hypnotherapy", cbt: "CBT" };
+  const timeLabels = { morning: "mornings", day: "afternoons", evening: "evenings", flexible: "flexible hours" };
+  const formatLabels = { in_person: "in-person", virtual: "online" };
+
+  const topModalities = top.modalities.map(m => modalityLabels[m] || m).join(", ");
+  const topTimes = top.times.map(t => timeLabels[t] || t).join(", ");
+  const topFormats = top.formats.map(f => formatLabels[f] || f).join(" & ");
+
+  addBotMsg(`Based on your answers, I think you'd work great with ${top.name}.`);
+
+  setTimeout(() => {
+    addBotMsg(`${top.name} specializes in ${topModalities} and is available ${topTimes}.`);
+  }, 500);
+
+  setTimeout(() => {
+    addBotMsg("You can book a free intro call directly here:");
+  }, 1000);
+
+  // Build result card
+  setTimeout(() => {
+    clearButtons();
+    const card = document.createElement("div");
+    card.className = "result-card";
+    card.innerHTML = `
+      <div class="therapist-name">${top.name}</div>
+      <div class="therapist-details">
+        ${topFormats} · ${topModalities}<br>
+        Available: ${topTimes}
+        ${top.locations.length ? `<br>Locations: ${top.locations.join(", ")}` : ""}
+      </div>
+      <div class="therapist-actions">
+        <a href="${top.url}" target="_blank" rel="noopener" class="btn-book">Book with ${top.name} ↗</a>
+        ${alt ? `<a href="${alt.url}" target="_blank" rel="noopener" class="btn-alt">See ${alt.name} ↗</a>` : ""}
+        <button class="btn-restart" onclick="restartChat()">Start Over</button>
+      </div>
+    `;
+    msgEl.appendChild(card);
+    scrollToBottom();
+    showRestart();
+  }, 1400);
+}
+
+function stepNoMatch() {
+  currentStep = STEPS.NO_MATCH;
+  addBotMsg("I wasn't able to find a perfect match based on your criteria.");
+  setTimeout(() => {
+    addBotMsg("Let me connect you with our coordinator — they'll find the right fit.");
+    setTimeout(() => {
+      addBotMsg("Cherryl will contact you over the phone.");
+      clearButtons();
+      setButtons([
+        { label: "Start Over", onClick: () => restartChat() },
+      ]);
+      showRestart();
+    }, 500);
+  }, 600);
+}
+
+function restartChat() {
+  msgEl.innerHTML = "";
+  clearButtons();
+  restartEl.style.display = "none";
+  answers = {};
+  currentStep = STEPS.GREETING;
+  stepGreeting();
+}
+
+// Start
+stepGreeting();
+</script>
+
+</body>
+</html>
